@@ -8,6 +8,16 @@ description: Prove a claim before it shapes the work — a commit message's reas
 A reason written down once is not a fact. This skill turns a claim into evidence, or shows it no longer
 holds, before it decides anything.
 
+## Arguments
+
+Text after `$receipts`, for example `$receipts cf897d2 says grok returns empty completions with 54 tools`:
+
+| Argument | Meaning |
+|---|---|
+| `<claim>` | The claim to check, in the user's words, or where it lives: a commit hash, `file:line`, a doc section, or a session id whose log should be read. |
+
+Without arguments, it checks the claims the current conversation is leaning on, and lists them first so the user can narrow it. Words that aren't listed here are context for the task, not errors.
+
 ## When to Use
 
 - A commit message, code comment, issue or design doc gives a technical reason, and that reason is

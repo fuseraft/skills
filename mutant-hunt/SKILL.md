@@ -10,6 +10,17 @@ A single green run proves little. A test can pass by luck (a flake waiting to ha
 testing the fix (vacuous), or pass only on your machine (culture, environment). Hunt all three before
 the commit, not after CI.
 
+## Arguments
+
+Text after `$mutant-hunt`, for example `$mutant-hunt ReplSkillTurnTests --quick`:
+
+| Argument | Meaning |
+|---|---|
+| `<tests>` | The new or changed tests to mutation-check: a test class, a filter, or files. Default: the tests changed on this branch. |
+| `--quick` | A handful of suite runs instead of the full flake loop, for work that isn't being committed yet. |
+
+Without arguments, it hunts the tests changed on the current branch, with the full loop. Words that aren't listed here are context for the task, not errors.
+
 ## When to Use
 
 - New or changed tests are about to be committed or pushed.
