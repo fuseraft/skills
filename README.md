@@ -1,6 +1,6 @@
 # Skills Repository
 
-This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, and Azure DevOps. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
+This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, and engineering discipline: getting a plan ready, building it, proving claims, attacking security features, and hardening tests. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
 
 ## Skills at a glance
 
@@ -13,6 +13,11 @@ This repository contains reusable skills for the fuseraft Agent Skills ecosystem
 | [datamap](#datamap-skill) | Map data flow through a C# codebase to a validated JSONL data map and CSV | PowerShell 5.1+ |
 | [terminal-screenshot](#terminal-screenshot-skill) | Capture a real terminal screenshot on an isolated display | Linux/X11: Xvfb, tmux, wmctrl, ImageMagick, a GTK terminal |
 | [azure-devops](#azure-devops-skill) | Work items, pull requests, repositories, and pipeline runs in Azure DevOps | PowerShell 5.1+ or 7+, a personal access token |
+| [mise-en-plan](#mise-en-plan-skill) | Iterate on a PLAN.md until it is ready to build: verify claims, settle unknowns, get decisions | Nothing |
+| [service](#service-skill) | Build a ready plan phase by phase, with as-built notes, and review the whole before any PR | Nothing |
+| [receipts](#receipts-skill) | Prove a claim (old rationale, library behaviour, an agent's self-report) before it shapes the work | Nothing |
+| [canary](#canary-skill) | Try to defeat a security feature with planted fake secrets, through every route to the data | Nothing |
+| [mutant-hunt](#mutant-hunt-skill) | Harden new tests before a commit: flake loops, mutation checks, CI's culture | A test runner (examples use .NET) |
 
 ## Using a skill
 
@@ -124,6 +129,7 @@ Stages and commits changes using the conventional commit format (`type: descript
 - Writes a body only when the change is non-trivial, explaining *why* rather than restating the diff
 - Stages only the files that belong to the change — never `git add -A` or `git add .`
 - Verifies the resulting commit before reporting it back
+- Checks author, committer and signature before a commit is published
 
 **Structure:**
 - `SKILL.md` - The skill definition and procedure
@@ -179,6 +185,7 @@ Captures a real screenshot of an actual terminal application running real comman
 - Never uses `gsettings`/`dconf` to theme the session (that routes through the shared D-Bus bus and mutates the user's real app settings); colors are set at runtime only via OSC escape sequences
 - Drives real content into the visible session via `tmux send-keys`, polling for a clean prompt instead of guessing sleep durations
 - Full teardown-and-reverify checklist, including the sandbox's habit of silently reaping detached background processes between steps
+- A variant for recording an animated README GIF from the same isolated display (lossless capture, palette conversion)
 
 **Structure:**
 - `SKILL.md` - Critical safety rules plus the full capture/crop/cleanup workflow
@@ -222,6 +229,85 @@ pwsh -File azure-devops/scripts/check-ado-prereqs.ps1
 For detailed usage, see:
 - [azure-devops SKILL.md](azure-devops/SKILL.md) - Scope, environment, and backend strategy
 - [azure-devops README](azure-devops/README.md) - Script usage and examples
+
+### mise-en-plan Skill
+
+Gets a plan ready to build, the way *mise en place* gets a kitchen ready to cook. It loops over a `PLAN.md` until nothing stands between the user and Phase 1, then stops. It writes to the plan, never the product. Stack-neutral.
+
+**Location:** `mise-en-plan/`
+
+**Key Features:**
+- A standard plan shape: the question, where we are (checked against the code), phases, uncertainties, open questions with leanings, dated decisions, cross-cutting rules, status
+- Sorts every gap into a **fact** or **experiment** (the agent settles it), a **decision** (put to the user one at a time, with a recommendation), or an **external** blocker (recorded, not guessed)
+- Records each finding in the plan with its evidence and a `Checked YYYY-MM-DD` date
+- Stops at an explicit readiness bar, when only external blockers remain, or when a round settles nothing new; never builds, commits or opens PRs
+
+**Structure:**
+- `SKILL.md` - The plan shape, the readiness bar, the loop, and its rules
+
+**Quick Start:**
+
+No setup required. Ask the agent to get a plan ready, for example: "mise-en-plan PLAN.md before we start Phase 1."
+
+For detailed usage, see:
+- [mise-en-plan SKILL.md](mise-en-plan/SKILL.md) - Full loop and readiness bar
+
+### service Skill
+
+Builds a plan that `mise-en-plan` got ready, one phase at a time, and keeps the plan true while it does. Stack-neutral.
+
+**Location:** `service/`
+
+**Key Features:**
+- Each phase: build, prove (unit tests, mutation checks, a live test the way a user would reach it), then dated as-built notes with deviations and open items
+- Keeps the status checklist current and updates later phases when a deviation changes them
+- No PR offers between phases; asks only when an uncovered decision, a broken premise or an outside blocker comes up
+- Ends with a fresh full test run and a review of the whole change, then offers commit, PR or merge in one question
+
+**Structure:**
+- `SKILL.md` - Before the first phase, each phase, when to stop and ask, after the last phase
+
+### receipts Skill
+
+Turns a claim into evidence before it decides anything: a commit message's reason, a design doc's rationale, a library's documented behaviour, or an agent's account of its own actions. Stack-neutral.
+
+**Location:** `receipts/`
+
+**Key Features:**
+- States the claim falsifiably, with its source and date
+- Looks for corroboration (tests, issues, `git log -S`) and checks the right source: library code at the pinned version, a live repro, the tool-call event log
+- Reports holds / doesn't hold / can't tell with the evidence, and fixes the record where the claim lives
+
+**Structure:**
+- `SKILL.md` - The workflow and where to check each kind of claim
+
+### canary Skill
+
+Attacks a security feature with planted fake secrets before anyone trusts it. Stack-neutral.
+
+**Location:** `canary/`
+
+**Key Features:**
+- Distinctive fake secrets in every place the feature claims to cover, in a throwaway project and an isolated home
+- Lists every route to the data (file readers, version control, shell globs, interpreters, network redirects, writes) and answers yes to every prompt
+- A positive control after each fix, worst-case regression tests that are mutation-checked, and a final grep proving no canary leaked
+
+**Structure:**
+- `SKILL.md` - The six-step attack, fix and clean-up workflow
+
+### mutant-hunt Skill
+
+Hardens new tests before a commit: no flakes, no vacuous tests, no works-on-my-machine. Examples use .NET; the method applies to any runner.
+
+**Location:** `mutant-hunt/`
+
+**Key Features:**
+- Mutation-checks each regression test (disable the fix, see it fail, restore, rebuild)
+- Loops the full suite to expose cross-class flakes, with a symptom-to-cause table for diagnosis
+- Reproduces CI's culture and environment, and guards against testing a stale mutant build
+
+**Structure:**
+- `SKILL.md` - The workflow, the flake table and the rules
 
 ## Development
 

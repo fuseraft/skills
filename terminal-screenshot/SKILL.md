@@ -152,6 +152,25 @@ rm -rf /path/to/scratch-home
 
 Re-check with `pgrep`/`tmux list-sessions` afterward — don't assume a kill command's exit code alone means the target is gone, and don't assume a *previous* creation step is still standing either: some sandboxed environments silently reap detached background processes (tmux server included) between tool calls. If a session or process you created earlier has vanished with no error, recreate it and re-verify rather than treating it as a mystery bug in the app you're screenshotting.
 
+## Variant: recording an animated GIF
+
+For a README demo, record the same isolated display instead of capturing one frame. Steps 1–7 are unchanged; replace Step 8 with:
+
+1. **Pick a repro worth watching.** A small fixture repo with one real, findable bug makes a short demo. Check the fixture can't pass by coincidence (a test whose expected value happens to equal the buggy result hides the bug).
+2. **Keep secrets out of argv.** If the app needs an API key, write it with a shell builtin (`printf`) to a mode-600 file and have the tmux command read it inside `sh -c`; delete the file afterwards.
+3. **Record losslessly**, then convert. Many distro ffmpeg builds lack libx264, and FFV1 avoids the problem:
+   ```bash
+   ffmpeg -f x11grab -draw_mouse 0 -framerate 15 -video_size <W>x<H> -i :99.0+<X>,<Y> -c:v ffv1 take.mkv
+   ```
+   Stop it with `q` on its stdin or SIGINT, not SIGKILL, or the file is truncated.
+4. **Drive at reading speed.** Poll the pane for each prompt the app shows (an approval, a diff) and wait a few seconds before answering, so a viewer can read it. Hold a few seconds on the final screen.
+5. **Convert with a generated palette**, trimming the dead time at either end with `-ss`/`-to`:
+   ```bash
+   ffmpeg -i take.mkv -vf "setpts=PTS/1.25,fps=12,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" demo.gif
+   ```
+   Aim for under ~30 s and a few hundred KB. Look at it frame by frame before committing it.
+6. **Record after a release**, so any version banner on screen is one users can install.
+
 ## Bonus: verifying the result in a rendered web page
 
 If the screenshot is going into a doc site (e.g. as a hero image), verify the final rendered page with a headless browser rather than trusting the file in isolation:
