@@ -9,6 +9,16 @@ Green unit tests prove a guard works on the path it was written for. Attackers, 
 other paths. Plant fake secrets, attack them every way you can, and only trust the guard when the
 canaries survive.
 
+## Arguments
+
+Text after `$canary`, for example `$canary the .env deny rule in PR #312`:
+
+| Argument | Meaning |
+|---|---|
+| `<target>` | What to attack: a feature, a setting, a branch, a PR, or a description of the guard ("`.env` is always denied"). |
+
+Without arguments, it attacks what the current change claims to protect, and says what it understood that to be before starting. Words that aren't listed here are context for the task, not errors.
+
 ## Workflow
 
 ### 1. Build a throwaway target

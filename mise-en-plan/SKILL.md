@@ -9,6 +9,17 @@ A cook doesn't start until everything is chopped, measured and within reach. Thi
 for a plan: it loops over PLAN.md until nothing stands between the user and building Phase 1, then
 stops. It writes to the plan; it doesn't write the product.
 
+## Arguments
+
+Text after `$mise-en-plan`, for example `$mise-en-plan docs/PLAN-auth.md --audit`:
+
+| Argument | Meaning |
+|---|---|
+| `<path>` | The plan to work on. Default: `PLAN.md` at the repository root. |
+| `--audit` | One round's audit only: score the plan against the bar and show the gap ledger, without settling anything or asking questions. |
+
+Without arguments, it works on `PLAN.md` and loops until it stops on its own. Words that aren't listed here are context for the task, not errors.
+
 ## The plan's shape
 
 If PLAN.md is missing a section, add it. Keep the plan local (git-ignored `PLAN*.md`) unless told

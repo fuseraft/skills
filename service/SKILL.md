@@ -8,6 +8,18 @@ description: Build a ready PLAN.md phase by phase — implement, test, live-test
 *Mise en place* gets the kitchen ready; *service* is when the food goes out. This skill builds a plan
 that is ready (see the `mise-en-plan` skill) and keeps the plan true while it does.
 
+## Arguments
+
+Text after `$service`, for example `$service --phase 3`:
+
+| Argument | Meaning |
+|---|---|
+| `<path>` | The plan to build. Default: `PLAN.md` at the repository root. |
+| `--phase <n>` | Build only phase *n*, then stop and report instead of moving on. |
+| `--from <n>` | Start at phase *n*, treating earlier phases as done (check their status says so). |
+
+Without arguments, it builds every phase not yet marked done, in order. Words that aren't listed here are context for the task, not errors.
+
 ## Before the first phase
 
 1. Read PLAN.md, the repo's AGENTS.md / CLAUDE.md, and memory that touches the plan.
