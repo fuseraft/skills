@@ -88,3 +88,17 @@ git commit -m "type: description
 ### Step 6: Verify
 
 Call `shell_run("git log --oneline -1")` and confirm the commit appears with the correct message. Report the commit hash and subject to the calling agent or user.
+
+### Step 7: Check the identity before it's published
+
+Before a commit leaves the machine (a push, or commits imported from another machine or repo), check both identities and the signature:
+
+```bash
+git log --format='%h %an <%ae> | %cn <%ce> | sig:%G?' @{upstream}..HEAD
+```
+
+- The **committer** matters as much as the author: `git log` shows only the author by default, but the committer's email is published too. A work machine's global config can put an employer address there.
+- Both must match the identity used for this repository (compare with its earlier commits: `git log -5 --format='%an <%ae> | %cn <%ce>'`).
+- If the repository's commits are signed (`git config commit.gpgsign`), the new ones should show `G`.
+
+If an identity is wrong, stop and tell the user before pushing; rewriting it is their decision.
