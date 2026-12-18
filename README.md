@@ -1,6 +1,6 @@
 # Skills Repository
 
-This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, and Azure DevOps. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
+This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, and getting a plan ready to build. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
 
 ## Skills at a glance
 
@@ -13,6 +13,7 @@ This repository contains reusable skills for the fuseraft Agent Skills ecosystem
 | [datamap](#datamap-skill) | Map data flow through a C# codebase to a validated JSONL data map and CSV | PowerShell 5.1+ |
 | [terminal-screenshot](#terminal-screenshot-skill) | Capture a real terminal screenshot on an isolated display | Linux/X11: Xvfb, tmux, wmctrl, ImageMagick, a GTK terminal |
 | [azure-devops](#azure-devops-skill) | Work items, pull requests, repositories, and pipeline runs in Azure DevOps | PowerShell 5.1+ or 7+, a personal access token |
+| [mise-en-plan](#mise-en-plan-skill) | Iterate on a PLAN.md until it is ready to build: verify claims, settle unknowns, get decisions | Nothing |
 
 ## Using a skill
 
@@ -222,6 +223,28 @@ pwsh -File azure-devops/scripts/check-ado-prereqs.ps1
 For detailed usage, see:
 - [azure-devops SKILL.md](azure-devops/SKILL.md) - Scope, environment, and backend strategy
 - [azure-devops README](azure-devops/README.md) - Script usage and examples
+
+### mise-en-plan Skill
+
+Gets a plan ready to build, the way *mise en place* gets a kitchen ready to cook. It loops over a `PLAN.md` until nothing stands between the user and Phase 1, then stops. It writes to the plan, never the product. Stack-neutral.
+
+**Location:** `mise-en-plan/`
+
+**Key Features:**
+- A standard plan shape: the question, where we are (checked against the code), phases, uncertainties, open questions with leanings, dated decisions, cross-cutting rules, status
+- Sorts every gap into a **fact** or **experiment** (the agent settles it), a **decision** (put to the user one at a time, with a recommendation), or an **external** blocker (recorded, not guessed)
+- Records each finding in the plan with its evidence and a `Checked YYYY-MM-DD` date
+- Stops at an explicit readiness bar, when only external blockers remain, or when a round settles nothing new; never builds, commits or opens PRs
+
+**Structure:**
+- `SKILL.md` - The plan shape, the readiness bar, the loop, and its rules
+
+**Quick Start:**
+
+No setup required. Ask the agent to get a plan ready, for example: "mise-en-plan PLAN.md before we start Phase 1."
+
+For detailed usage, see:
+- [mise-en-plan SKILL.md](mise-en-plan/SKILL.md) - Full loop and readiness bar
 
 ## Development
 
