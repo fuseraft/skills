@@ -90,7 +90,7 @@ JSON output is pure ASCII (non-ASCII text is `\u`-escaped), so it survives any c
 - Foundation: `check-ado-prereqs.ps1`, `show-ado-context.ps1`
 - Work items: `work-item-get.ps1`, `work-item-query.ps1`, `work-item-create.ps1`, `work-item-update.ps1`, `work-item-delete.ps1`, `work-item-comment.ps1`, `work-item-comment-list.ps1`
 - Repositories and code search: `repo-list.ps1`, `code-search.ps1`
-- Pull requests: `pr-list.ps1`, `pr-get.ps1`, `pr-comment.ps1`
+- Pull requests: `pr-list.ps1`, `pr-get.ps1`, `pr-create.ps1`, `pr-update.ps1`, `pr-comment.ps1`, `pr-vote.ps1`, `pr-complete.ps1`
 - Pipelines: `pipeline-runs.ps1`
 
 Full parameter references and examples for each script are in `references/`: `references/foundation.md`, `references/work-items.md`, `references/repositories.md`, `references/pull-requests.md`, and `references/pipelines.md`. Work item linking and attachment support, and queueing pipeline runs, are not yet implemented.

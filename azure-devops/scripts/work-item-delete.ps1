@@ -58,7 +58,16 @@ try {
 
     $query = $null
     if ($Destroy) { $query = [ordered]@{ destroy = 'true' } }
-    $response = Invoke-AdoRest -Context $context -Method DELETE -Path "_apis/wit/workitems/$Id" -Project $context['project'] -Query $query
+    try {
+        $response = Invoke-AdoRest -Context $context -Method DELETE -Path "_apis/wit/workitems/$Id" -Project $context['project'] -Query $query
+    }
+    catch {
+        # An item already soft-deleted is gone from workitems/ (404) but can still be destroyed from the recycle bin.
+        if ($Destroy -and (Test-AdoError $_) -and $_.Exception.Message -match 'status 404') {
+            $response = Invoke-AdoRest -Context $context -Method DELETE -Path "_apis/wit/recyclebin/$Id" -Project $context['project']
+        }
+        else { throw }
+    }
 
     $data = $response['data']
     if ($null -eq $data) { $data = [ordered]@{} }

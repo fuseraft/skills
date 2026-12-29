@@ -147,7 +147,7 @@ See [`references/repositories.md`](references/repositories.md) for the full refe
 
 ### Pull requests
 
-See [`references/pull-requests.md`](references/pull-requests.md) for the full reference: `pr-list.ps1`, `pr-get.ps1`, `pr-comment.ps1`.
+See [`references/pull-requests.md`](references/pull-requests.md) for the full reference: `pr-list.ps1`, `pr-get.ps1`, `pr-create.ps1`, `pr-update.ps1`, `pr-comment.ps1`, `pr-vote.ps1`, `pr-complete.ps1`.
 
 ### Pipelines
 

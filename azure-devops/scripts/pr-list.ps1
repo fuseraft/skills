@@ -77,8 +77,8 @@ try {
     $resolvedBackend = Resolve-AdoBackend -Requested $Backend -Availability $availability -Supported 'rest'
     if ($resolvedBackend -ne 'rest') { throw (New-AdoError 'pr-list.ps1 currently supports only the REST backend') }
 
+    # Azure DevOps treats a missing status filter as "active", so "all" has to be sent explicitly.
     $statusFilter = $Status
-    if ($Status -eq 'all') { $statusFilter = $null }
     $query = [ordered]@{
         '$top'                       = $Top
         '$skip'                      = $Skip

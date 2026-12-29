@@ -70,7 +70,7 @@ try {
     $repoName = Assert-AdoContextValue -Context $context -Key 'repo' -Description 'repository name'
     $pullRequestPath = '_apis/git/repositories/' + (ConvertTo-AdoQuote -Text $repoName) + '/pullRequests/' + $Id
 
-    $pullRequest = Invoke-AdoRest -Context $context -Method GET -Path $pullRequestPath
+    $pullRequest = Invoke-AdoRest -Context $context -Method GET -Project $context['project'] -Path $pullRequestPath
     $result = [ordered]@{
         operation         = 'pr-get'
         repo              = $repoName
@@ -78,11 +78,11 @@ try {
         pull_request      = $pullRequest['data']
     }
     if ($IncludeThreads) {
-        $threads = Invoke-AdoRest -Context $context -Method GET -Path ($pullRequestPath + '/threads') -Query ([ordered]@{ '$top' = $TopThreads })
+        $threads = Invoke-AdoRest -Context $context -Method GET -Project $context['project'] -Path ($pullRequestPath + '/threads') -Query ([ordered]@{ '$top' = $TopThreads })
         $result['threads'] = $threads['data']
     }
     if ($IncludeWorkItemRefs) {
-        $refs = Invoke-AdoRest -Context $context -Method GET -Path ($pullRequestPath + '/workitems')
+        $refs = Invoke-AdoRest -Context $context -Method GET -Project $context['project'] -Path ($pullRequestPath + '/workitems')
         $result['work_item_refs'] = $refs['data']
     }
 
