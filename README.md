@@ -1,6 +1,6 @@
 # Skills Repository
 
-This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, and engineering discipline: getting a plan ready, building it, proving claims, attacking security features, and hardening tests. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
+This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, disk cleanup, auditing and evaluating skills, and engineering discipline: getting a plan ready, building it, proving claims, attacking security features, and hardening tests. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
 
 ## Skills at a glance
 
@@ -12,12 +12,15 @@ This repository contains reusable skills for the fuseraft Agent Skills ecosystem
 | [commit](#commit-skill) | Stage and commit with a conventional-commit message | git |
 | [datamap](#datamap-skill) | Map data flow through a C# codebase to a validated JSONL data map and CSV | PowerShell 5.1+ |
 | [terminal-screenshot](#terminal-screenshot-skill) | Capture a real terminal screenshot on an isolated display | Linux/X11: Xvfb, tmux, wmctrl, ImageMagick, a GTK terminal |
-| [azure-devops](#azure-devops-skill) | Work items, pull requests, repositories, and pipeline runs in Azure DevOps | PowerShell 5.1+ or 7+, a personal access token |
+| [azure-devops](#azure-devops-skill) | Work items, pull requests, repositories, and pipeline runs in Azure DevOps | PowerShell 5.1+ or 7+ (or Python 3), a personal access token |
+| [disk-cleanup](#disk-cleanup-skill) | Find the largest folders on a Windows machine and prune only what the user approves | Python 3, PowerShell 5.1+ (Windows) |
 | [mise-en-plan](#mise-en-plan-skill) | Iterate on a PLAN.md until it is ready to build: verify claims, settle unknowns, get decisions | Nothing |
 | [service](#service-skill) | Build a ready plan phase by phase, with as-built notes, and review the whole before any PR | Nothing |
 | [receipts](#receipts-skill) | Prove a claim (old rationale, library behaviour, an agent's self-report) before it shapes the work | Nothing |
 | [canary](#canary-skill) | Try to defeat a security feature with planted fake secrets, through every route to the data | Nothing |
 | [mutant-hunt](#mutant-hunt-skill) | Harden new tests before a commit: flake loops, mutation checks, CI's culture | A test runner (examples use .NET) |
+| [skill-tidy](#skill-tidy-skill) | Audit the skills in a repository against the spec and fix only what the user approves | PowerShell 5.1+ |
+| [skill-eval](#skill-eval-skill) | Measure whether a skill improves results, at what cost, and whether its description triggers | fuseraft with a working model, PowerShell 5.1+ |
 
 ## Using a skill
 
@@ -202,13 +205,13 @@ For detailed usage, see:
 
 ### azure-devops Skill
 
-Work items, pull requests, repositories, and pipelines in Azure DevOps through a shared set of PowerShell scripts (Windows PowerShell 5.1 or PowerShell 7+, no other runtime). Works against both Azure DevOps Services and on-prem Azure DevOps Server through the REST API; an `az` CLI backend is planned.
+Work items, pull requests, repositories, and pipelines in Azure DevOps through a shared set of PowerShell scripts (Windows PowerShell 5.1 or PowerShell 7+, no other runtime). Every script also has a Python 3 twin that uses only the standard library. Works against both Azure DevOps Services and on-prem Azure DevOps Server through the REST API; an `az` CLI backend is planned.
 
 **Location:** `azure-devops/`
 
 **Key Features:**
 - Work items: create (with acceptance criteria), get, query, update fields/state, comment, list comments, delete
-- Pull requests: list, get, and comment; repositories: list and code search
+- Pull requests: list, get, create, update, comment, vote, and complete; repositories: list and code search
 - Pipelines: list and filter runs by pipeline, branch, state, and result
 - Consistent `-Backend auto|cli|rest` selection, with REST as the dependable path for on-prem collections
 - Configured through `ADO_URL`, `ADO_PROJECT`, `ADO_PAT`, and optional `ADO_REPO`
@@ -217,7 +220,7 @@ Work items, pull requests, repositories, and pipelines in Azure DevOps through a
 - `SKILL.md` - The skill definition, environment contract, and backend strategy
 - `README.md` - Script usage and examples
 - `references/` - Per-area script references (work items, pull requests, repositories, pipelines, foundation)
-- `scripts/` - The PowerShell scripts and their shared `_ado_common.ps1`
+- `scripts/` - The PowerShell scripts and their shared `_ado_common.ps1`, and the Python twins and their shared `_ado_common.py`
 
 **Quick Start:**
 
@@ -229,6 +232,32 @@ pwsh -File azure-devops/scripts/check-ado-prereqs.ps1
 For detailed usage, see:
 - [azure-devops SKILL.md](azure-devops/SKILL.md) - Scope, environment, and backend strategy
 - [azure-devops README](azure-devops/README.md) - Script usage and examples
+
+### disk-cleanup Skill
+
+Finds what is using disk space on a Windows machine, normally the user profile, and deletes only what the user approves. Sizes are measured by a script, not guessed.
+
+**Location:** `disk-cleanup/`
+
+**Key Features:**
+- Ranks folders by size with `largest_folders.py`, skipping symlinks and junctions
+- Sorts candidates into regenerable (caches, build output) and irreversible, and lists what must never be touched
+- Checks a repository for uncommitted files, unpushed commits and stashes before it is removed
+- Deletes one approved target at a time, with a dry run, an age filter and a guard against apps that are still running
+
+**Structure:**
+- `SKILL.md` - The scan, propose, approve and delete workflow
+- `references/cleanup-targets.md` - What is safe to remove, what is irreversible, and what to leave alone
+- `scripts/` - `largest_folders.py`, `Test-RepoSafeToDelete.ps1`, `Remove-CleanupTarget.ps1`
+
+**Quick Start:**
+
+```powershell
+python disk-cleanup/scripts/largest_folders.py $env:USERPROFILE -n 30 -d 2
+```
+
+For detailed usage, see:
+- [disk-cleanup SKILL.md](disk-cleanup/SKILL.md) - The workflow and the safety rules
 
 ### mise-en-plan Skill
 
@@ -308,6 +337,52 @@ Hardens new tests before a commit: no flakes, no vacuous tests, no works-on-my-m
 
 **Structure:**
 - `SKILL.md` - The workflow, the flake table and the rules
+
+### skill-tidy Skill
+
+Audits the skills in a repository, then fixes only the findings the user approves. The audit script changes nothing.
+
+**Location:** `skill-tidy/`
+
+**Key Features:**
+- Checks SKILL.md frontmatter against the Agent Skills spec
+- Finds broken `references/` and `scripts/` links, orphaned files, stray backups and build output
+- Flags PowerShell encoding problems, bloated SKILL.md bodies, and drift between the skills and the README
+- Never deletes a skill, and asks by name before removing any file git tracks
+
+**Structure:**
+- `SKILL.md` - The audit-then-fix workflow and its safety rules
+- `references/checklist.md` - The judgment checks and the fix rules
+- `scripts/Test-SkillFolder.ps1` - The read-only audit (`-AsJson` for machine-readable output)
+
+**Quick Start:**
+
+```powershell
+pwsh -File skill-tidy/scripts/Test-SkillFolder.ps1 -Root .
+```
+
+For detailed usage, see:
+- [skill-tidy SKILL.md](skill-tidy/SKILL.md) - The workflow and the safety rules
+
+### skill-eval Skill
+
+Evaluates a skill with evidence: does it make results better than no skill (or than its previous version), at what cost, and does its description make agents load it when they should? Each run is a headless `fuseraft exec`, so evals cost tokens; the skill states the plan and size and asks before the first run.
+
+**Location:** `skill-eval/`
+
+**Key Features:**
+- Runs test prompts with and without the skill in throwaway folders, never in the user's project
+- Grades assertions and aggregates pass rate, time, and token cost into a benchmark across iterations
+- Tests the description's trigger rate on a train/validation split with repeated runs
+- Refuses to run while the skill is also installed globally, since that would contaminate the baseline
+
+**Structure:**
+- `SKILL.md` - Both eval workflows, their preconditions and safety rules
+- `references/` - `eval-design.md` (writing evals and assertions) and `trigger-eval.md` (description triggering)
+- `scripts/` - `Invoke-SkillEval.ps1`, `Invoke-SkillEvalGrader.ps1`, `Measure-SkillEval.ps1`, `Test-SkillTrigger.ps1`, and their shared `SkillEval.Common.ps1`
+
+For detailed usage, see:
+- [skill-eval SKILL.md](skill-eval/SKILL.md) - The workflows and the safety rules
 
 ## Development
 
