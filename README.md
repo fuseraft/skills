@@ -1,12 +1,11 @@
 # Skills Repository
 
-This repository contains reusable skills for the fuseraft Agent Skills ecosystem — database operations, document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, disk cleanup, auditing and evaluating skills, and engineering discipline: getting a plan ready, building it, proving claims, attacking security features, and hardening tests. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
+This repository contains reusable skills for the fuseraft Agent Skills ecosystem — document generation, commits, sandboxed experimentation, data-flow mapping, terminal screenshots, Azure DevOps, disk cleanup, auditing and evaluating skills, and engineering discipline: getting a plan ready, building it, proving claims, attacking security features, and hardening tests. Most are stack-neutral; a few are tied to a language or platform, which the table below and each section call out.
 
 ## Skills at a glance
 
 | Skill | What it does | Requires |
 | ----- | ------------ | -------- |
-| [dbconnect](#dbconnect-skill) | Test connectivity, inspect schema, and run guarded SQL against SQL Server or Oracle | .NET 10 SDK to build the CLI; the wrappers call `dbconnect.exe` (Windows) |
 | [build-docx](#build-docx-skill) | Convert GitHub-flavored Markdown to a Word document | .NET 10 SDK |
 | [sandbox-test](#sandbox-test-skill) | Verify a .NET change in a throwaway console harness before touching production code | .NET SDK, PowerShell |
 | [commit](#commit-skill) | Stage and commit with a conventional-commit message | git |
@@ -35,37 +34,6 @@ fuseraft skills validate azure-devops  # check SKILL.md against the Agent Skills
 A skill can also be used per project by placing it under `.agents/skills/` (or `.fuseraft/skills/`) in that project's directory.
 
 ## Contents
-
-### dbconnect Skill
-
-A skill for database connectivity testing, schema inspection, and SQL execution using the dbconnect CLI tool.
-
-**Location:** `dbconnect/`
-
-**Key Features:**
-- Test SQL Server or Oracle (Kerberos) connectivity, with named connections kept in `*.connections` files
-- Inspect database schema and run SQL text or SQL files, including migrations (SQL Server `GO` batch separators are split and run as separate batches)
-- Read-only by default: INSERT/UPDATE/DELETE/MERGE/DDL/EXEC are blocked before a connection is opened unless `--allow-write` is passed
-- Console output is capped at 200 rows (`--max-rows`); CSV exports (`--output`) are never truncated
-- `--format table|json` output and a `--timeout` command timeout in seconds
-
-**Structure:**
-- `SKILL.md` - The skill definition and procedure
-- `references/` - Usage documentation and examples
-- `scripts/` - PowerShell and batch wrapper scripts
-- `dbconnect/` - The dbconnect CLI tool source code
-
-**Quick Start:**
-
-Build the dbconnect tool:
-```powershell
-cd dbconnect/dbconnect
-.\build.ps1
-```
-
-For detailed usage, see:
-- [dbconnect CLI README](dbconnect/dbconnect/README.md) - Full CLI documentation
-- [dbconnect SKILL.md](dbconnect/SKILL.md) - Skill usage instructions
 
 ### build-docx Skill
 

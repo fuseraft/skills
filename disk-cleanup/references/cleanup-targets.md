@@ -49,7 +49,7 @@ None of this is regenerable, and often none of it is in git.
 - `AppData\Local\Google\Chrome\User Data\Default` itself. It holds bookmarks, passwords, history, extensions and sync data. Only the cache subfolders listed above are Tier 1.
 - `.vscode\extensions`, `SQL Developer`, `Python*` user packages. These are installed tools, not caches.
 - A folder or tool the **running agent** depends on. Examples are `AppData\Local\fuseraft` and `.local\bin\claude.exe`. Check `Get-Process | Where Path -like "*<name>*"` first.
-- A skill's `bin` folder when its `SKILL.md` runs from it (for example `dbconnect\bin\dbconnect.exe`). Read the `SKILL.md` first.
+- A skill's `bin` folder when its `SKILL.md` runs from it (for example `my-skill\bin\tool.exe`). Read the `SKILL.md` first.
 - Unidentified app folders such as `com.adobe.dunamis`, `.openjfx\cache` and `Roaming\Profile\component_crx_cache`. Identify the owner before proposing anything.
 
 ## Command gotchas
